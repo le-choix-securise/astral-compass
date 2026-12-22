@@ -1,3 +1,4 @@
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { QuizProvider, useQuiz } from '@/contexts/QuizContext';
 import QuizHeader from '@/components/quiz/QuizHeader';
 import GenderStep from '@/components/quiz/steps/GenderStep';
@@ -16,20 +17,20 @@ import EmailStep from '@/components/quiz/steps/EmailStep';
 import PaywallStep from '@/components/quiz/steps/PaywallStep';
 
 const steps = [
-  GenderStep,       // 0 - Landing/Gender
-  BirthdayStep,     // 1
-  BirthTimeStep,    // 2
-  BirthPlaceStep,   // 3
-  BirthChartStep,   // 4 - Loading animation
-  ChartResultStep,  // 5 - Chart result with signs
-  ForecastStep,     // 6 - Forecast accuracy
-  RelationshipStep, // 7
-  GoalsStep,        // 8
-  ColorStep,        // 9
-  NatureElementStep,// 10
-  PalmReadingStep,  // 11
-  EmailStep,        // 12
-  PaywallStep,      // 13
+  GenderStep,
+  BirthdayStep,
+  BirthTimeStep,
+  BirthPlaceStep,
+  BirthChartStep,
+  ChartResultStep,
+  ForecastStep,
+  RelationshipStep,
+  GoalsStep,
+  ColorStep,
+  NatureElementStep,
+  PalmReadingStep,
+  EmailStep,
+  PaywallStep,
 ];
 
 const QuizContent = () => {
@@ -37,19 +38,33 @@ const QuizContent = () => {
   const StepComponent = steps[step];
 
   return (
-    <div className="min-h-screen bg-background flex flex-col max-w-md mx-auto relative">
+    <div className="quiz-shell mx-auto flex w-full max-w-md flex-col overflow-x-hidden">
       <QuizHeader />
-      <div className="flex-1">
-        <StepComponent />
-      </div>
+      <main className="relative z-10 flex flex-1 flex-col">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={step}
+            data-testid="quiz-step"
+            className="flex flex-1 flex-col"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.22, ease: 'easeOut' }}
+          >
+            <StepComponent />
+          </motion.div>
+        </AnimatePresence>
+      </main>
     </div>
   );
 };
 
 const Index = () => (
-  <QuizProvider>
-    <QuizContent />
-  </QuizProvider>
+  <MotionConfig reducedMotion="user">
+    <QuizProvider>
+      <QuizContent />
+    </QuizProvider>
+  </MotionConfig>
 );
 
 export default Index;
